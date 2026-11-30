@@ -3,9 +3,9 @@ package Third;
 import java.util.Objects;
 
 public class Person {
-    private String name;
-    private double weight;
-    private double height;
+    private final String name;
+    private final double weight;
+    private final double height;
 
     public Person (String name, double weight, double height){
         this.name = name;
@@ -48,7 +48,7 @@ public class Person {
         return "Имя: " + this.name +
                 ", вес: " + this.weight + " кг" +
                 ", рост: " + this.height + " м" +
-                ", ИМТ: " + calculateBmi();
+                ", ИМТ: " + String.format("%.2f", calculateBmi());
     }
 
     @Override

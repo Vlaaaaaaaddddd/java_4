@@ -1,35 +1,128 @@
 package Third;
 
+import java.util.Scanner;
+
 public class Main {
+
     public static void main(String[] args) {
-        Person singlePerson = new Adult("Константин", 85.0, 1.82, "высокий");
-        System.out.println(singlePerson);
-        System.out.println("Категория: " + singlePerson.getCategory());
-        System.out.println();
+        Scanner scanner = new Scanner(System.in);
+        int choice = 0;
 
-        Person[] people = new Person[] {
-                new Child("Артем", 30.0, 1.35, 9),
-                new Child("София", 52.0, 1.55, 14),
-                new Adult("Михаил", 86.0, 1.78, "высокий"),
-                new Adult("Елена", 60.0, 1.68, "средний"),
-                new Person("Иван", 74.0, 1.80)
-        };
+        while (choice != 4) {
+            printMenu();
+            System.out.print("Выберите пункт: ");
 
+            if (!scanner.hasNextInt()) {
+                System.out.println("Введите целое число от 1 до 4\n");
+                scanner.next();
+                continue;
+            }
 
-        for (Person p : people) {
-            System.out.println(p.toString());
-            System.out.println("Категория: " + p.getCategory());
+            choice = scanner.nextInt();
+            scanner.nextLine();
+
+            switch (choice) {
+                case 1 -> {
+                    Person person = createPersonFromInput(scanner);
+                    if (person != null) {
+                        printResults(person);
+                    }
+                }
+                case 2 -> showAbout();
+                case 3 -> showAuthor();
+                case 4 -> System.out.println("Выход из программы");
+                default -> System.out.println("Такого пункта нет в меню\n");
+            }
         }
 
-        Child c1 = new Child("Артем", 30.0, 1.35, 9);
-        Child c2 = new Child("Артем", 30.0, 1.35, 9);
-        Child c3 = new Child("Денис", 32.0, 1.38, 10);
-
-        System.out.println("c1 равен c2: " + c1.equals(c2)); // true
-        System.out.println("c1 равен c3: " + c1.equals(c3)); // false
-        System.out.println("Хэш-код c1: " + c1.hashCode());
-        System.out.println("Хэш-код c2: " + c2.hashCode());
-        System.out.println("Хэши c1 и c2 совпадают: " + (c1.hashCode() == c2.hashCode()));
+        scanner.close();
     }
 
+    private static void printMenu() {
+        System.out.println("\nМЕНЮ");
+        System.out.println("1. Выполнить расчёт ИМТ");
+        System.out.println("2. Информация о программе");
+        System.out.println("3. Информация о разработчике");
+        System.out.println("4. Выход");
+    }
+
+    private static void showAbout() {
+        System.out.println("\nПрограмма для расчёта индекса массы тела (ИМТ) с учётом возраста и уровня активности");
+    }
+
+    private static void showAuthor() {
+        System.out.println("\nРазработчик: Худяков Влад Александрович" +
+                            "\nГруппа: РИ-250932");
+    }
+
+    private static Person createPersonFromInput(Scanner scanner) {
+        System.out.println("\nВыберите категорию:");
+        System.out.println("1. Взрослый");
+        System.out.println("2. Ребёнок");
+        int type = readValidatedInt(scanner, "Ваш выбор: ");
+        scanner.nextLine();
+
+        System.out.print("Введите имя: ");
+        String name = scanner.nextLine().trim();
+        double weight = readValidatedDouble(scanner, "Введите вес в кг: ");
+        double height = readValidatedDouble(scanner, "Введите рост в метрах: ");
+
+        if (height > 10){
+            height /= 100;
+            System.out.println("Надеюсь, ты просто указал рост в см ;)");
+        }
+
+        try {
+            if (type == 1) {
+                scanner.nextLine();
+                System.out.print("Введите уровень активности (низкий / средний / высокий): ");
+                String activity = scanner.nextLine().trim();
+                return new Adult(name, weight, height, activity);
+            } else if (type == 2) {
+                int age = readValidatedInt(scanner, "Введите возраст ребёнка (1–17 лет): ");
+                return new Child(name, weight, height, age);
+            } else {
+                System.out.println("Ошибка: неизвестный тип профиля");
+                return null;
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка создания профиля: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static void printResults(Person person) {
+        System.out.println("\nРезультаты расчёта:");
+        System.out.println(person);
+        System.out.println("Категория: " + person.getCategory()); // Полиморфный вызов
+    }
+
+    private static double readValidatedDouble(Scanner scanner, String message) {
+        while (true) {
+            System.out.print(message);
+            if (!scanner.hasNextDouble()) {
+                System.out.println("Введите корректное число");
+                scanner.next();
+                continue;
+            }
+            double val = scanner.nextDouble();
+            if (val <= 0) {
+                System.out.println("Значение должно быть строго больше нуля");
+                continue;
+            }
+            return val;
+        }
+    }
+
+    private static int readValidatedInt(Scanner scanner, String message) {
+        while (true) {
+            System.out.print(message);
+            if (!scanner.hasNextInt()) {
+                System.out.println("Введите целое число");
+                scanner.next();
+                continue;
+            }
+            return scanner.nextInt();
+        }
+    }
 }

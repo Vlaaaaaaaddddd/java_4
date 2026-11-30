@@ -3,7 +3,7 @@ package Third;
 import java.util.Objects;
 
 public class Child extends Person {
-    private int age;
+    private final int age;
 
     public Child(String name, double weight, double height, int age){
         super(name, weight, height);
